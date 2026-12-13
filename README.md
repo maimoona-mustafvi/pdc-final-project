@@ -65,4 +65,4 @@ What the server does with bad input:
 - CPU: 12th Gen Intel Core i5-1235U, 10 cores / 12 threads
 - RAM: 7.7 GB
 - Windows 11, Python 3.13.3
-- Client and server ran on the same machine, over loopback (127.0.0.1).
+- Client and server ran on the same machine, over loopback (127.0.0.1)
