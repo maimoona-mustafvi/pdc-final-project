@@ -1,0 +1,34 @@
+Client session against `python server.py --items 3 --duration 12`.
+"bob" is a second client bidding at the same time from another connection.
+Lines starting with ">" are typed by the user; "<<" lines come from the server.
+
+> bid 1 150
+<< ERROR {"reason": "login first"}                                        <- error case: not logged in
+> login alice
+<< OK {"for": "LOGIN"}
+> list
+<< ITEMS {"items": [{"item": 1, "name": "Item 1", "high": 100, "bidder": null, "closed": false, "seconds_left": 10.2}, {"item": 2, "name": "Item 2", "high": 100, "bidder": null, "closed": false, "seconds_left": 10.2}, {"item": 3, "name": "Item 3", "high": 100, "bidder": null, "closed": false, "seconds_left": 10.2}]}
+> watch 1
+<< OK {"for": "WATCH", "item": 1}
+> bid 1 50
+<< BID_REJECT {"item": 1, "reason": "too low", "high": 100}
+> bid 1 150
+<< UPDATE {"item": 1, "amount": 150, "bidder": "alice", "seq": 1}
+<< BID_OK {"item": 1, "amount": 150, "seq": 1}
+<< UPDATE {"item": 1, "amount": 175, "bidder": "bob", "seq": 2}         <- bob bids 175 from another client
+> bid 1 175
+<< BID_REJECT {"item": 1, "reason": "too low", "high": 175}               <- tie: bob was first
+> bid 1 200
+<< UPDATE {"item": 1, "amount": 200, "bidder": "alice", "seq": 3}
+<< BID_OK {"item": 1, "amount": 200, "seq": 3}
+> raw {"op": "BID", "item": 1, "amount": -5}
+<< BID_REJECT {"item": 1, "reason": "amount must be a positive integer", "high": null}   <- error case
+> raw {"op": "DANCE"}
+<< ERROR {"reason": "unknown op 'DANCE'"}                                 <- error case
+> ping
+<< PONG
+<< CLOSED {"item": 1, "winner": "alice", "amount": 200}                   <- deadline passed, announced once
+> bid 1 999
+<< BID_REJECT {"item": 1, "reason": "closed", "high": 200}
+> quit
+<< OK {"for": "QUIT"}
